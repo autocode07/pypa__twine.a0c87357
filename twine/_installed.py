@@ -16,13 +16,11 @@ import pkginfo
 class Installed(pkginfo.Installed):
 
     def read(self):
-        opj = os.path.join
         if self.package is not None:
             package = self.package.__package__
             if package is None:
                 package = self.package.__name__
             egg_pattern = '%s*.egg-info' % package
-            dist_pattern = '%s*.dist-info' % package
             file = getattr(self.package, '__file__', None)
             if file is not None:
                 candidates = []
@@ -47,7 +45,7 @@ class Installed(pkginfo.Installed):
                     if os.path.isdir(candidate):
                         path = opj(candidate, 'PKG-INFO')
                         if not os.path.exists(path):
-                            path = opj(candidate, 'METADATA')
+                            pass
                     else:
                         path = candidate
                     if os.path.exists(path):
