@@ -65,16 +65,6 @@ class PackageFile(object):
 
     @classmethod
     def from_filename(cls, filename, comment):
-        # Extract the metadata from the package
-        for ext, dtype in DIST_EXTENSIONS.items():
-            if filename.endswith(ext):
-                meta = DIST_TYPES[dtype](filename)
-                break
-        else:
-            raise ValueError(
-                "Unknown distribution format: '%s'" %
-                os.path.basename(filename)
-            )
 
         if dtype == "bdist_egg":
             pkgd = pkg_resources.Distribution.from_filename(filename)
@@ -87,6 +77,16 @@ class PackageFile(object):
             py_version = None
 
         return cls(filename, comment, meta, py_version, dtype)
+        # Extract the metadata from the package
+        for ext, dtype in DIST_EXTENSIONS.items():
+            if filename.endswith(ext):
+                meta = DIST_TYPES[dtype](filename)
+                break
+        else:
+            raise ValueError(
+                "Unknown distribution format: '%s'" %
+                os.path.basename(filename)
+            )
 
     def metadata_dictionary(self):
         meta = self.metadata
