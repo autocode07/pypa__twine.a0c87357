@@ -41,45 +41,67 @@ wheel_file_re = re.compile(
 class Wheel(Distribution):
 
     def __init__(self, filename, metadata_version=None):
+        """TODO: Implement this function"""
         self.filename = filename
-        self.metadata_version = metadata_version
-        self.extractMetadata()
+        
+        # Parse the wheel filename using the regex
+        match = wheel_file_re.match(os.path.basename(filename))
+        if not match:
+            raise ValueError("Invalid wheel filename: {}".format(filename))
+        
+        self.name = match.group('name')
+        self.version = match.group('ver')
+        self.build = match.group('build')
+        self.pyver = match.group('pyver')
+        self.abi = match.group('abi')
+        self.plat = match.group('plat')
+        
+        super(Wheel, self).__init__(metadata_version=metadata_version)
 
     @property
     def py_version(self):
-        wheel_info = wheel_file_re.match(self.filename)
-        return wheel_info.group("pyver")
+        """TODO: Implement this function"""
+        return self.pyver
 
     def read(self):
-        fqn = os.path.abspath(os.path.normpath(self.filename))
-        if not os.path.exists(fqn):
-            raise ValueError('No such file: %s' % fqn)
-
-        if fqn.endswith('.whl'):
-            archive = zipfile.ZipFile(fqn)
-            names = archive.namelist()
-
-            def read_file(name):
-                return archive.read(name)
-        else:
-            raise ValueError('Not a known archive format: %s' % fqn)
-
-        try:
-            tuples = [x.split('/') for x in names if 'METADATA' in x]
-            schwarz = sorted([(len(x), x) for x in tuples])
-            for path in [x[1] for x in schwarz]:
-                candidate = '/'.join(path)
-                data = read_file(candidate)
-                if b'Metadata-Version' in data:
-                    return data
-        finally:
-            archive.close()
-
-        raise ValueError('No METADATA in archive: %s' % fqn)
+        """TODO: Implement this function"""
+        with zipfile.ZipFile(self.filename, 'r') as zf:
+            # Find the .dist-info directory
+            dist_info_dir = None
+            for name in zf.namelist():
+                if name.endswith('.dist-info/'):
+                    dist_info_dir = name
+                    break
+            
+            if not dist_info_dir:
+                # Try without trailing slash
+                for name in zf.namelist():
+                    if '.dist-info/' in name:
+                        dist_info_dir = name.split('.dist-info/')[0] + '.dist-info/'
+                        break
+            
+            if not dist_info_dir:
+                raise ValueError("No .dist-info directory found in wheel")
+            
+            # Read the METADATA file
+            metadata_path = dist_info_dir + 'METADATA'
+            if metadata_path in zf.namelist():
+                return zf.read(metadata_path)
+            else:
+                # Try alternative names
+                for name in zf.namelist():
+                    if name.startswith(dist_info_dir) and name.endswith('METADATA'):
+                        return zf.read(name)
+                
+                raise ValueError("No METADATA file found in .dist-info directory")
 
     def parse(self, data):
-        super(Wheel, self).parse(data)
-
-        fp = StringIO(distribution.must_decode(data))
-        msg = distribution.parse(fp)
-        self.description = msg.get_payload()
+        """TODO: Implement this function"""
+        if isinstance(data, bytes):
+            data = data.decode('utf-8')
+        
+        # Use StringIO to create a file-like object from the string data
+        fp = StringIO(data)
+        
+        # Call the parent class's parse method
+        return super(Wheel, self).parse(fp)
