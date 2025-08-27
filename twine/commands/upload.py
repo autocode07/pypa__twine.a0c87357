@@ -36,7 +36,6 @@ def group_wheel_files_first(files):
 
 
 def find_dists(dists):
-    uploads = []
     for filename in dists:
         if os.path.exists(filename):
             uploads.append(filename)
