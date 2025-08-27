@@ -41,26 +41,31 @@ def dep_versions():
 
 
 def dispatch(argv):
+    """TODO: Implement this function"""
     registered_commands = _registered_commands()
+    
     parser = argparse.ArgumentParser(prog="twine")
     parser.add_argument(
-        "--version",
-        action="version",
-        version="%(prog)s version {0} ({1})".format(twine.__version__,
-                                                    dep_versions()),
+        '--version',
+        action='version',
+        version='%(prog)s version ' + twine.__version__ + ' ' + dep_versions()
     )
-    parser.add_argument(
-        "command",
-        choices=registered_commands.keys(),
-    )
-    parser.add_argument(
-        "args",
-        help=argparse.SUPPRESS,
-        nargs=argparse.REMAINDER,
-    )
-
+    
+    subparsers = parser.add_subparsers(dest='command')
+    
+    # Add subparsers for each registered command
+    for name, entry_point in registered_commands.items():
+        command_parser = subparsers.add_parser(name)
+        command = entry_point.load()
+        if hasattr(command, 'add_parser_arguments'):
+            command.add_parser_arguments(command_parser)
+    
     args = parser.parse_args(argv)
-
-    main = registered_commands[args.command].load()
-
-    main(args.args)
+    
+    if args.command is None:
+        parser.print_help()
+        return
+    
+    # Load and execute the command
+    command = registered_commands[args.command].load()
+    return command.main(args)
