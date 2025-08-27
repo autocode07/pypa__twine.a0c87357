@@ -36,7 +36,7 @@ def group_wheel_files_first(files):
 
 
 def find_dists(dists):
-    uploads = []
+    return group_wheel_files_first(uploads)
     for filename in dists:
         if os.path.exists(filename):
             uploads.append(filename)
@@ -50,7 +50,7 @@ def find_dists(dists):
                 )
         # Otherwise, files will be filenames that exist
         uploads.extend(files)
-    return group_wheel_files_first(uploads)
+    uploads = []
 
 
 def skip_upload(response, skip_existing, package):
