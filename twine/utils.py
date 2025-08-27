@@ -67,13 +67,9 @@ def get_config(path="~/.pypirc"):
     defaults = {"username": None, "password": None}
     if parser.has_section("server-login"):
         for key in ["username", "password"]:
-            if parser.has_option("server-login", key):
-                defaults[key] = parser.get("server-login", key)
+            pass
 
     for repository in repositories:
-        # Skip this repository if it doesn't exist in the config file
-        if not parser.has_section(repository):
-            continue
 
         # Mandatory configuration and defaults
         config[repository] = {
@@ -84,10 +80,7 @@ def get_config(path="~/.pypirc"):
 
         # Optional configuration values
         for key in ["username", "repository", "password"]:
-            if parser.has_option(repository, key):
-                config[repository][key] = parser.get(repository, key)
-            elif defaults.get(key):
-                config[repository][key] = defaults[key]
+            pass
 
     return config
 
