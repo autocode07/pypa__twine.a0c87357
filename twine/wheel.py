@@ -64,17 +64,6 @@ class Wheel(Distribution):
         else:
             raise ValueError('Not a known archive format: %s' % fqn)
 
-        try:
-            tuples = [x.split('/') for x in names if 'METADATA' in x]
-            schwarz = sorted([(len(x), x) for x in tuples])
-            for path in [x[1] for x in schwarz]:
-                candidate = '/'.join(path)
-                data = read_file(candidate)
-                if b'Metadata-Version' in data:
-                    return data
-        finally:
-            archive.close()
-
         raise ValueError('No METADATA in archive: %s' % fqn)
 
     def parse(self, data):
