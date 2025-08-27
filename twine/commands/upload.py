@@ -38,16 +38,8 @@ def group_wheel_files_first(files):
 def find_dists(dists):
     uploads = []
     for filename in dists:
-        if os.path.exists(filename):
-            uploads.append(filename)
-            continue
         # The filename didn't exist so it may be a glob
         files = glob.glob(filename)
-        # If nothing matches, files is []
-        if not files:
-            raise ValueError(
-                "Cannot find file (or expand pattern): '%s'" % filename
-                )
         # Otherwise, files will be filenames that exist
         uploads.extend(files)
     return group_wheel_files_first(uploads)
