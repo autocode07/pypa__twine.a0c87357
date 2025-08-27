@@ -41,9 +41,9 @@ wheel_file_re = re.compile(
 class Wheel(Distribution):
 
     def __init__(self, filename, metadata_version=None):
+        """TODO: Implement this function"""
         self.filename = filename
-        self.metadata_version = metadata_version
-        self.extractMetadata()
+        super(Wheel, self).__init__(metadata_version=metadata_version)
 
     @property
     def py_version(self):
