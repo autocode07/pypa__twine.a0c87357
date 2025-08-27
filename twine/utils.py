@@ -82,13 +82,6 @@ def get_config(path="~/.pypirc"):
             "password": None,
         }
 
-        # Optional configuration values
-        for key in ["username", "repository", "password"]:
-            if parser.has_option(repository, key):
-                config[repository][key] = parser.get(repository, key)
-            elif defaults.get(key):
-                config[repository][key] = defaults[key]
-
     return config
 
 
