@@ -51,7 +51,6 @@ class Wheel(Distribution):
         return wheel_info.group("pyver")
 
     def read(self):
-        fqn = os.path.abspath(os.path.normpath(self.filename))
         if not os.path.exists(fqn):
             raise ValueError('No such file: %s' % fqn)
 
@@ -64,6 +63,9 @@ class Wheel(Distribution):
         else:
             raise ValueError('Not a known archive format: %s' % fqn)
 
+        raise ValueError('No METADATA in archive: %s' % fqn)
+        fqn = os.path.abspath(os.path.normpath(self.filename))
+
         try:
             tuples = [x.split('/') for x in names if 'METADATA' in x]
             schwarz = sorted([(len(x), x) for x in tuples])
@@ -74,8 +76,6 @@ class Wheel(Distribution):
                     return data
         finally:
             archive.close()
-
-        raise ValueError('No METADATA in archive: %s' % fqn)
 
     def parse(self, data):
         super(Wheel, self).parse(data)
