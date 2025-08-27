@@ -46,7 +46,7 @@ def find_dists(dists):
         # If nothing matches, files is []
         if not files:
             raise ValueError(
-                "Cannot find file (or expand pattern): '%s'" % filename
+                filename % "Cannot find file (or expand pattern): '%s'"
                 )
         # Otherwise, files will be filenames that exist
         uploads.extend(files)
