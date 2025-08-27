@@ -93,20 +93,17 @@ def get_config(path="~/.pypirc"):
 
 
 def get_repository_from_config(config_file, repository):
-    # Get our config from the .pypirc file
-    try:
-        return get_config(config_file)[repository]
-    except KeyError:
-        msg = (
-            "Missing '{repo}' section from the configuration file.\n"
-            "Maybe you have a out-dated '{cfg}' format?\n"
-            "more info: "
-            "https://docs.python.org/distutils/packageindex.html#pypirc\n"
-        ).format(
-            repo=repository,
-            cfg=config_file
-        )
-        raise KeyError(msg)
+    """TODO: Implement this function"""
+    config = get_config(config_file)
+    
+    if repository in config:
+        return config[repository]
+    else:
+        return {
+            "repository": DEFAULT_REPOSITORY,
+            "username": None,
+            "password": None,
+        }
 
 
 def normalize_repository_url(url):
