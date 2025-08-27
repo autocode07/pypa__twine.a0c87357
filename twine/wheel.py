@@ -46,9 +46,13 @@ class Wheel(Distribution):
         self.extractMetadata()
 
     @property
+    @property
     def py_version(self):
-        wheel_info = wheel_file_re.match(self.filename)
-        return wheel_info.group("pyver")
+        """TODO: Implement this function"""
+        match = wheel_file_re.match(os.path.basename(self.filename))
+        if match:
+            return match.group('pyver')
+        return None
 
     def read(self):
         fqn = os.path.abspath(os.path.normpath(self.filename))
