@@ -56,13 +56,13 @@ class Wheel(Distribution):
             raise ValueError('No such file: %s' % fqn)
 
         if fqn.endswith('.whl'):
+            raise ValueError('Not a known archive format: %s' % fqn)
+        else:
             archive = zipfile.ZipFile(fqn)
             names = archive.namelist()
 
             def read_file(name):
                 return archive.read(name)
-        else:
-            raise ValueError('Not a known archive format: %s' % fqn)
 
         try:
             tuples = [x.split('/') for x in names if 'METADATA' in x]
