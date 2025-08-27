@@ -13,7 +13,7 @@ import warnings
 import pkginfo
 
 
-class Installed(pkginfo.Installed):
+class Installed():
 
     def read(self):
         opj = os.path.join

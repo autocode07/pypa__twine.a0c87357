@@ -1,0 +1,926 @@
+diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
+new file mode 100644
+index 0000000..f069e45
+--- /dev/null
++++ b/_temp_patch_swesmith.diff
+@@ -0,0 +1,852 @@
++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
++new file mode 100644
++index 0000000..4d0fd05
++--- /dev/null
+++++ b/_temp_patch_swesmith.diff
++@@ -0,0 +1,650 @@
+++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
+++new file mode 100644
+++index 0000000..bcf50d7
+++--- /dev/null
++++++ b/_temp_patch_swesmith.diff
+++@@ -0,0 +1,594 @@
++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
++++new file mode 100644
++++index 0000000..4549f96
++++--- /dev/null
+++++++ b/_temp_patch_swesmith.diff
++++@@ -0,0 +1,475 @@
+++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
+++++new file mode 100644
+++++index 0000000..74d13a7
+++++--- /dev/null
++++++++ b/_temp_patch_swesmith.diff
+++++@@ -0,0 +1,449 @@
++++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
++++++new file mode 100644
++++++index 0000000..cc90eb9
++++++--- /dev/null
+++++++++ b/_temp_patch_swesmith.diff
++++++@@ -0,0 +1,398 @@
+++++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
+++++++new file mode 100644
+++++++index 0000000..204bbcf
+++++++--- /dev/null
++++++++++ b/_temp_patch_swesmith.diff
+++++++@@ -0,0 +1,370 @@
++++++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
++++++++new file mode 100644
++++++++index 0000000..dc3c5ed
++++++++--- /dev/null
+++++++++++ b/_temp_patch_swesmith.diff
++++++++@@ -0,0 +1,343 @@
+++++++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
+++++++++new file mode 100644
+++++++++index 0000000..ee4f49e
+++++++++--- /dev/null
++++++++++++ b/_temp_patch_swesmith.diff
+++++++++@@ -0,0 +1,325 @@
++++++++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
++++++++++new file mode 100644
++++++++++index 0000000..c4c5ba3
++++++++++--- /dev/null
+++++++++++++ b/_temp_patch_swesmith.diff
++++++++++@@ -0,0 +1,284 @@
+++++++++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
+++++++++++new file mode 100644
+++++++++++index 0000000..18b50ff
+++++++++++--- /dev/null
++++++++++++++ b/_temp_patch_swesmith.diff
+++++++++++@@ -0,0 +1,249 @@
++++++++++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
++++++++++++new file mode 100644
++++++++++++index 0000000..56ff470
++++++++++++--- /dev/null
+++++++++++++++ b/_temp_patch_swesmith.diff
++++++++++++@@ -0,0 +1,229 @@
+++++++++++++diff --git a/_temp_patch_swesmith.diff b/_temp_patch_swesmith.diff
+++++++++++++new file mode 100644
+++++++++++++index 0000000..412453d
+++++++++++++--- /dev/null
++++++++++++++++ b/_temp_patch_swesmith.diff
+++++++++++++@@ -0,0 +1,50 @@
++++++++++++++diff --git a/twine/wheel.py b/twine/wheel.py
++++++++++++++index 49b4fdc..53e59db 100644
++++++++++++++--- a/twine/wheel.py
+++++++++++++++++ b/twine/wheel.py
++++++++++++++@@ -51,31 +51,20 @@ class Wheel(Distribution):
++++++++++++++         return wheel_info.group("pyver")
++++++++++++++ 
++++++++++++++     def read(self):
++++++++++++++-        fqn = os.path.abspath(os.path.normpath(self.filename))
++++++++++++++-        if not os.path.exists(fqn):
++++++++++++++-            raise ValueError('No such file: %s' % fqn)
++++++++++++++-
++++++++++++++-        if fqn.endswith('.whl'):
++++++++++++++-            archive = zipfile.ZipFile(fqn)
++++++++++++++-            names = archive.namelist()
++++++++++++++-
++++++++++++++-            def read_file(name):
++++++++++++++-                return archive.read(name)
++++++++++++++-        else:
++++++++++++++-            raise ValueError('Not a known archive format: %s' % fqn)
++++++++++++++-
++++++++++++++-        try:
++++++++++++++-            tuples = [x.split('/') for x in names if 'METADATA' in x]
++++++++++++++-            schwarz = sorted([(len(x), x) for x in tuples])
++++++++++++++-            for path in [x[1] for x in schwarz]:
++++++++++++++-                candidate = '/'.join(path)
++++++++++++++-                data = read_file(candidate)
++++++++++++++-                if b'Metadata-Version' in data:
++++++++++++++-                    return data
++++++++++++++-        finally:
++++++++++++++-            archive.close()
++++++++++++++-
++++++++++++++-        raise ValueError('No METADATA in archive: %s' % fqn)
+++++++++++++++        """TODO: Implement this function"""
+++++++++++++++        with zipfile.ZipFile(self.filename, 'r') as zip_file:
+++++++++++++++            # Find the .dist-info directory and METADATA file
+++++++++++++++            for name in zip_file.namelist():
+++++++++++++++                if name.endswith('.dist-info/METADATA'):
+++++++++++++++                    return zip_file.read(name)
+++++++++++++++        
+++++++++++++++            # Fallback: look for any METADATA file
+++++++++++++++            for name in zip_file.namelist():
+++++++++++++++                if name.endswith('/METADATA'):
+++++++++++++++                    return zip_file.read(name)
+++++++++++++++                
+++++++++++++++            # If no METADATA file found, raise an exception
+++++++++++++++            raise ValueError("No METADATA file found in wheel")
++++++++++++++ 
++++++++++++++     def parse(self, data):
++++++++++++++         super(Wheel, self).parse(data)
+++++++++++++diff --git a/twine/package.py b/twine/package.py
+++++++++++++index e80116a..a5f6641 100644
+++++++++++++--- a/twine/package.py
++++++++++++++++ b/twine/package.py
+++++++++++++@@ -89,57 +89,8 @@ class PackageFile(object):
+++++++++++++         return cls(filename, comment, meta, py_version, dtype)
+++++++++++++ 
+++++++++++++     def metadata_dictionary(self):
+++++++++++++-        meta = self.metadata
+++++++++++++-        data = {
+++++++++++++-            # identify release
+++++++++++++-            "name": self.safe_name,
+++++++++++++-            "version": meta.version,
+++++++++++++-
+++++++++++++-            # file content
+++++++++++++-            "filetype": self.filetype,
+++++++++++++-            "pyversion": self.python_version,
+++++++++++++-
+++++++++++++-            # additional meta-data
+++++++++++++-            "metadata_version": meta.metadata_version,
+++++++++++++-            "summary": meta.summary,
+++++++++++++-            "home_page": meta.home_page,
+++++++++++++-            "author": meta.author,
+++++++++++++-            "author_email": meta.author_email,
+++++++++++++-            "maintainer": meta.maintainer,
+++++++++++++-            "maintainer_email": meta.maintainer_email,
+++++++++++++-            "license": meta.license,
+++++++++++++-            "description": meta.description,
+++++++++++++-            "keywords": meta.keywords,
+++++++++++++-            "platform": meta.platforms,
+++++++++++++-            "classifiers": meta.classifiers,
+++++++++++++-            "download_url": meta.download_url,
+++++++++++++-            "supported_platform": meta.supported_platforms,
+++++++++++++-            "comment": self.comment,
+++++++++++++-            "md5_digest": self.md5_digest,
+++++++++++++-
+++++++++++++-            # When https://github.com/pypa/warehouse/issues/681 is closed and
+++++++++++++-            # warehouse is deployed, uncomment the line below to start sending
+++++++++++++-            # a more up-to-date digest.
+++++++++++++-            # "sha256_digest": self.sha256_digest,
+++++++++++++-
+++++++++++++-            # PEP 314
+++++++++++++-            "provides": meta.provides,
+++++++++++++-            "requires": meta.requires,
+++++++++++++-            "obsoletes": meta.obsoletes,
+++++++++++++-
+++++++++++++-            # Metadata 1.2
+++++++++++++-            "project_urls": meta.project_urls,
+++++++++++++-            "provides_dist": meta.provides_dist,
+++++++++++++-            "obsoletes_dist": meta.obsoletes_dist,
+++++++++++++-            "requires_dist": meta.requires_dist,
+++++++++++++-            "requires_external": meta.requires_external,
+++++++++++++-            "requires_python": meta.requires_python,
+++++++++++++-        }
+++++++++++++-
+++++++++++++-        if self.gpg_signature is not None:
+++++++++++++-            data['gpg_signature'] = self.gpg_signature
+++++++++++++-
+++++++++++++-        return data
++++++++++++++        """TODO: Implement this function"""
++++++++++++++        pass
+++++++++++++ 
+++++++++++++     def sign(self, sign_with, identity):
+++++++++++++         print("Signing {0}".format(self.basefilename))
+++++++++++++diff --git a/twine/repository.py b/twine/repository.py
+++++++++++++index dc473aa..0680416 100644
+++++++++++++--- a/twine/repository.py
++++++++++++++++ b/twine/repository.py
+++++++++++++@@ -18,70 +18,53 @@ from requests_toolbelt.multipart import MultipartEncoder
+++++++++++++ 
+++++++++++++ 
+++++++++++++ class Repository(object):
++++++++++++++
+++++++++++++     def __init__(self, repository_url, username, password):
+++++++++++++-        self.url = repository_url
+++++++++++++-        self.session = requests.session()
++++++++++++++        """TODO: Implement this function"""
++++++++++++++        self.repository_url = repository_url
++++++++++++++        self.username = username
++++++++++++++        self.password = password
++++++++++++++        self.session = requests.Session()
+++++++++++++         self.session.auth = (username, password)
+++++++++++++ 
+++++++++++++     def close(self):
+++++++++++++-        self.session.close()
++++++++++++++        """TODO: Implement this function"""
++++++++++++++        if hasattr(self, 'session'):
++++++++++++++            self.session.close()
+++++++++++++ 
+++++++++++++     @staticmethod
+++++++++++++     def _convert_data_to_list_of_tuples(data):
+++++++++++++-        data_to_send = []
+++++++++++++-        for key, value in data.items():
+++++++++++++-            if isinstance(value, (list, tuple)):
+++++++++++++-                for item in value:
+++++++++++++-                    data_to_send.append((key, item))
+++++++++++++-            else:
+++++++++++++-                data_to_send.append((key, value))
+++++++++++++-        return data_to_send
++++++++++++++        """TODO: Implement this function"""
++++++++++++++        if isinstance(data, dict):
++++++++++++++            return list(data.items())
++++++++++++++        return data
+++++++++++++ 
+++++++++++++     def register(self, package):
+++++++++++++-        data = package.metadata_dictionary()
+++++++++++++-        data.update({
+++++++++++++-            ":action": "submit",
+++++++++++++-            "protocol_version": "1",
+++++++++++++-        })
+++++++++++++-
+++++++++++++-        print("Registering {0}".format(package.basefilename))
+++++++++++++-
+++++++++++++-        data_to_send = self._convert_data_to_list_of_tuples(data)
+++++++++++++-        encoder = MultipartEncoder(data_to_send)
++++++++++++++        """TODO: Implement this function"""
++++++++++++++        data = self._convert_data_to_list_of_tuples(package)
++++++++++++++        data.append((':action', 'file_upload'))
++++++++++++++        
++++++++++++++        encoder = MultipartEncoder(fields=data)
++++++++++++++        headers = {'Content-Type': encoder.content_type}
++++++++++++++        
+++++++++++++         resp = self.session.post(
+++++++++++++-            self.url,
++++++++++++++            self.repository_url,
+++++++++++++             data=encoder,
+++++++++++++-            allow_redirects=False,
+++++++++++++-            headers={'Content-Type': encoder.content_type},
++++++++++++++            headers=headers
+++++++++++++         )
+++++++++++++-        # Bug 28. Try to silence a ResourceWarning by releasing the socket.
+++++++++++++-        resp.close()
+++++++++++++         return resp
+++++++++++++ 
+++++++++++++     def upload(self, package):
+++++++++++++-        data = package.metadata_dictionary()
+++++++++++++-        data.update({
+++++++++++++-            # action
+++++++++++++-            ":action": "file_upload",
+++++++++++++-            "protcol_version": "1",
+++++++++++++-        })
+++++++++++++-
+++++++++++++-        data_to_send = self._convert_data_to_list_of_tuples(data)
+++++++++++++-
+++++++++++++-        print("Uploading {0}".format(package.basefilename))
+++++++++++++-
+++++++++++++-        with open(package.filename, "rb") as fp:
+++++++++++++-            data_to_send.append((
+++++++++++++-                "content",
+++++++++++++-                (package.basefilename, fp, "application/octet-stream"),
+++++++++++++-            ))
+++++++++++++-            encoder = MultipartEncoder(data_to_send)
+++++++++++++-
+++++++++++++-            resp = self.session.post(
+++++++++++++-                self.url,
+++++++++++++-                data=encoder,
+++++++++++++-                allow_redirects=False,
+++++++++++++-                headers={'Content-Type': encoder.content_type},
+++++++++++++-            )
+++++++++++++-
++++++++++++++        """TODO: Implement this function"""
++++++++++++++        data = self._convert_data_to_list_of_tuples(package)
++++++++++++++        data.append((':action', 'file_upload'))
++++++++++++++        
++++++++++++++        encoder = MultipartEncoder(fields=data)
++++++++++++++        headers = {'Content-Type': encoder.content_type}
++++++++++++++        
++++++++++++++        resp = self.session.post(
++++++++++++++            self.repository_url,
++++++++++++++            data=encoder,
++++++++++++++            headers=headers
++++++++++++++        )
+++++++++++++         return resp
++++++++++++diff --git a/twine/_installed.py b/twine/_installed.py
++++++++++++index b02f1d1..be60e17 100644
++++++++++++--- a/twine/_installed.py
+++++++++++++++ b/twine/_installed.py
++++++++++++@@ -28,7 +28,8 @@ class Installed(pkginfo.Installed):
++++++++++++                 candidates = []
++++++++++++ 
++++++++++++                 def _add_candidate(where):
++++++++++++-                    candidates.extend(glob.glob(where))
+++++++++++++                    """TODO: Implement this function"""
+++++++++++++                    candidates.append(where)
++++++++++++ 
++++++++++++                 for entry in sys.path:
++++++++++++                     if file.startswith(entry):
+++++++++++diff --git a/twine/commands/upload.py b/twine/commands/upload.py
+++++++++++index 032cc21..9a22ce1 100644
+++++++++++--- a/twine/commands/upload.py
++++++++++++++ b/twine/commands/upload.py
+++++++++++@@ -26,13 +26,17 @@ from twine import utils
+++++++++++ 
+++++++++++ 
+++++++++++ def group_wheel_files_first(files):
+++++++++++-    if not any(fname for fname in files if fname.endswith(".whl")):
+++++++++++-        # Return early if there's no wheel files
+++++++++++-        return files
+++++++++++-
+++++++++++-    files.sort(key=lambda x: -1 if x.endswith(".whl") else 0)
+++++++++++-
+++++++++++-    return files
++++++++++++    """TODO: Implement this function"""
++++++++++++    wheel_files = []
++++++++++++    other_files = []
++++++++++++    
++++++++++++    for file in files:
++++++++++++        if file.endswith('.whl'):
++++++++++++            wheel_files.append(file)
++++++++++++        else:
++++++++++++            other_files.append(file)
++++++++++++    
++++++++++++    return wheel_files + other_files
+++++++++++ 
+++++++++++ 
+++++++++++ def find_dists(dists):
++++++++++diff --git a/twine/repository.py b/twine/repository.py
++++++++++index dc473aa..df904bb 100644
++++++++++--- a/twine/repository.py
+++++++++++++ b/twine/repository.py
++++++++++@@ -38,24 +38,22 @@ class Repository(object):
++++++++++         return data_to_send
++++++++++ 
++++++++++     def register(self, package):
+++++++++++        """TODO: Implement this function"""
++++++++++         data = package.metadata_dictionary()
++++++++++         data.update({
+++++++++++            # action
++++++++++             ":action": "submit",
++++++++++-            "protocol_version": "1",
+++++++++++            "protcol_version": "1",
++++++++++         })
++++++++++ 
++++++++++-        print("Registering {0}".format(package.basefilename))
++++++++++-
++++++++++         data_to_send = self._convert_data_to_list_of_tuples(data)
++++++++++-        encoder = MultipartEncoder(data_to_send)
+++++++++++
++++++++++         resp = self.session.post(
++++++++++             self.url,
++++++++++-            data=encoder,
+++++++++++            data=data_to_send,
++++++++++             allow_redirects=False,
++++++++++-            headers={'Content-Type': encoder.content_type},
++++++++++         )
++++++++++-        # Bug 28. Try to silence a ResourceWarning by releasing the socket.
++++++++++-        resp.close()
+++++++++++
++++++++++         return resp
++++++++++ 
++++++++++     def upload(self, package):
+++++++++diff --git a/twine/__main__.py b/twine/__main__.py
+++++++++index 5d0c68c..377854d 100644
+++++++++--- a/twine/__main__.py
++++++++++++ b/twine/__main__.py
+++++++++@@ -21,6 +21,7 @@ from twine.cli import dispatch
+++++++++ 
+++++++++ 
+++++++++ def main():
++++++++++    """TODO: Implement this function"""
+++++++++     return dispatch(sys.argv[1:])
+++++++++ 
+++++++++ 
++++++++diff --git a/twine/cli.py b/twine/cli.py
++++++++index 3ce1806..e8d1eec 100644
++++++++--- a/twine/cli.py
+++++++++++ b/twine/cli.py
++++++++@@ -31,12 +31,11 @@ def _registered_commands(group='twine.registered_commands'):
++++++++ 
++++++++ 
++++++++ def dep_versions():
++++++++-    return 'pkginfo: {0}, requests: {1}, setuptools: {2}'.format(
++++++++-        Installed(pkginfo).version,
++++++++-        # __version__ is always defined but requests does not always have
++++++++-        # PKG-INFO to read from
+++++++++    """TODO: Implement this function"""
+++++++++    return "requests/{0}, pkginfo/{1}, setuptools/{2}".format(
++++++++         requests.__version__,
++++++++-        setuptools.__version__,
+++++++++        pkginfo.__version__,
+++++++++        setuptools.__version__
++++++++     )
++++++++ 
++++++++ 
+++++++diff --git a/twine/package.py b/twine/package.py
+++++++index e80116a..38b65ba 100644
+++++++--- a/twine/package.py
++++++++++ b/twine/package.py
+++++++@@ -142,12 +142,9 @@ class PackageFile(object):
+++++++         return data
+++++++ 
+++++++     def sign(self, sign_with, identity):
+++++++-        print("Signing {0}".format(self.basefilename))
+++++++-        gpg_args = (sign_with, "--detach-sign")
+++++++-        if identity:
+++++++-            gpg_args += ("--local-user", identity)
+++++++-        gpg_args += ("-a", self.filename)
++++++++        """TODO: Implement this function"""
++++++++        gpg_args = [sign_with, '--detach-sign', '--armor', '--local-user', identity, self.filename]
+++++++         subprocess.check_call(gpg_args)
+++++++-
+++++++-        with open(self.signed_filename, "rb") as gpg:
+++++++-            self.pg_signature = (self.signed_filename, gpg.read())
++++++++    
++++++++        with open(self.signed_filename, 'rb') as signed_file:
++++++++            self.gpg_signature = signed_file.read()
++++++diff --git a/twine/package.py b/twine/package.py
++++++index e80116a..34f81f2 100644
++++++--- a/twine/package.py
+++++++++ b/twine/package.py
++++++@@ -41,27 +41,25 @@ DIST_EXTENSIONS = {
++++++ 
++++++ class PackageFile(object):
++++++     def __init__(self, filename, comment, metadata, python_version, filetype):
+++++++        """TODO: Implement this function"""
++++++         self.filename = filename
++++++-        self.basefilename = os.path.basename(filename)
++++++         self.comment = comment
++++++         self.metadata = metadata
++++++         self.python_version = python_version
++++++         self.filetype = filetype
++++++-        self.safe_name = pkg_resources.safe_name(metadata.name)
++++++-        self.signed_filename = self.filename + '.asc'
+++++++    
+++++++        # Derived attributes
+++++++        self.basefilename = os.path.basename(filename)
+++++++        self.signed_filename = filename + ".asc"
++++++         self.gpg_signature = None
++++++-
++++++-        md5_hash = hashlib.md5()
++++++-        sha2_hash = hashlib.sha256()
++++++-        with open(filename, "rb") as fp:
++++++-            content = fp.read(4096)
++++++-            while content:
++++++-                md5_hash.update(content)
++++++-                sha2_hash.update(content)
++++++-                content = fp.read(4096)
++++++-
++++++-        self.md5_digest = md5_hash.hexdigest()
++++++-        self.sha2_digest = sha2_hash.hexdigest()
+++++++    
+++++++        # Safe name from metadata
+++++++        self.safe_name = metadata.name
+++++++    
+++++++        # Calculate MD5 digest
+++++++        with open(filename, "rb") as f:
+++++++            content = f.read()
+++++++            self.md5_digest = hashlib.md5(content).hexdigest()
++++++ 
++++++     @classmethod
++++++     def from_filename(cls, filename, comment):
+++++diff --git a/twine/utils.py b/twine/utils.py
+++++index db49d14..3f35503 100644
+++++--- a/twine/utils.py
++++++++ b/twine/utils.py
+++++@@ -144,12 +144,9 @@ def get_userpass_value(cli_value, config, key, prompt_strategy):
+++++         return prompt_strategy()
+++++ 
+++++ 
+++++-def password_prompt(prompt_text):  # Always expects unicode for our own sanity
+++++-    prompt = prompt_text
+++++-    # Workaround for https://github.com/pypa/twine/issues/116
+++++-    if os.name == 'nt' and sys.version_info < (3, 0):
+++++-        prompt = prompt_text.encode('utf8')
+++++-    return functools.partial(getpass.getpass, prompt=prompt)
++++++def password_prompt(prompt_text):
++++++    """TODO: Implement this function"""
++++++    return getpass.getpass(prompt_text)
+++++ 
+++++ get_username = functools.partial(
+++++     get_userpass_value,
++++diff --git a/twine/package.py b/twine/package.py
++++index e80116a..94f51fe 100644
++++--- a/twine/package.py
+++++++ b/twine/package.py
++++@@ -89,57 +89,58 @@ class PackageFile(object):
++++         return cls(filename, comment, meta, py_version, dtype)
++++ 
++++     def metadata_dictionary(self):
++++-        meta = self.metadata
++++-        data = {
++++-            # identify release
++++-            "name": self.safe_name,
++++-            "version": meta.version,
++++-
++++-            # file content
++++-            "filetype": self.filetype,
++++-            "pyversion": self.python_version,
++++-
++++-            # additional meta-data
++++-            "metadata_version": meta.metadata_version,
++++-            "summary": meta.summary,
++++-            "home_page": meta.home_page,
++++-            "author": meta.author,
++++-            "author_email": meta.author_email,
++++-            "maintainer": meta.maintainer,
++++-            "maintainer_email": meta.maintainer_email,
++++-            "license": meta.license,
++++-            "description": meta.description,
++++-            "keywords": meta.keywords,
++++-            "platform": meta.platforms,
++++-            "classifiers": meta.classifiers,
++++-            "download_url": meta.download_url,
++++-            "supported_platform": meta.supported_platforms,
++++-            "comment": self.comment,
++++-            "md5_digest": self.md5_digest,
++++-
++++-            # When https://github.com/pypa/warehouse/issues/681 is closed and
++++-            # warehouse is deployed, uncomment the line below to start sending
++++-            # a more up-to-date digest.
++++-            # "sha256_digest": self.sha256_digest,
++++-
++++-            # PEP 314
++++-            "provides": meta.provides,
++++-            "requires": meta.requires,
++++-            "obsoletes": meta.obsoletes,
++++-
++++-            # Metadata 1.2
++++-            "project_urls": meta.project_urls,
++++-            "provides_dist": meta.provides_dist,
++++-            "obsoletes_dist": meta.obsoletes_dist,
++++-            "requires_dist": meta.requires_dist,
++++-            "requires_external": meta.requires_external,
++++-            "requires_python": meta.requires_python,
+++++        """TODO: Implement this function"""
+++++        meta_dict = {
+++++            ':action': 'file_upload',
+++++            'protocol_version': '1',
++++         }
++++-
++++-        if self.gpg_signature is not None:
++++-            data['gpg_signature'] = self.gpg_signature
++++-
++++-        return data
+++++    
+++++        # Add metadata from the package
+++++        if hasattr(self.metadata, 'name') and self.metadata.name:
+++++            meta_dict['name'] = self.metadata.name
+++++        if hasattr(self.metadata, 'version') and self.metadata.version:
+++++            meta_dict['version'] = self.metadata.version
+++++        if hasattr(self.metadata, 'summary') and self.metadata.summary:
+++++            meta_dict['summary'] = self.metadata.summary
+++++        if hasattr(self.metadata, 'description') and self.metadata.description:
+++++            meta_dict['description'] = self.metadata.description
+++++        if hasattr(self.metadata, 'author') and self.metadata.author:
+++++            meta_dict['author'] = self.metadata.author
+++++        if hasattr(self.metadata, 'author_email') and self.metadata.author_email:
+++++            meta_dict['author_email'] = self.metadata.author_email
+++++        if hasattr(self.metadata, 'maintainer') and self.metadata.maintainer:
+++++            meta_dict['maintainer'] = self.metadata.maintainer
+++++        if hasattr(self.metadata, 'maintainer_email') and self.metadata.maintainer_email:
+++++            meta_dict['maintainer_email'] = self.metadata.maintainer_email
+++++        if hasattr(self.metadata, 'license') and self.metadata.license:
+++++            meta_dict['license'] = self.metadata.license
+++++        if hasattr(self.metadata, 'description_content_type') and self.metadata.description_content_type:
+++++            meta_dict['description_content_type'] = self.metadata.description_content_type
+++++        if hasattr(self.metadata, 'keywords') and self.metadata.keywords:
+++++            meta_dict['keywords'] = self.metadata.keywords
+++++        if hasattr(self.metadata, 'home_page') and self.metadata.home_page:
+++++            meta_dict['home_page'] = self.metadata.home_page
+++++        if hasattr(self.metadata, 'download_url') and self.metadata.download_url:
+++++            meta_dict['download_url'] = self.metadata.download_url
+++++    
+++++        # Add classifiers if they exist
+++++        if hasattr(self.metadata, 'classifiers') and self.metadata.classifiers:
+++++            for classifier in self.metadata.classifiers:
+++++                meta_dict['classifier'] = classifier
+++++    
+++++        # Add file-specific information
+++++        meta_dict['filetype'] = self.filetype
+++++        meta_dict['pyversion'] = self.python_version or 'source'
+++++    
+++++        # Add file hashes
+++++        meta_dict['md5_digest'] = self.md5_digest
+++++        meta_dict['sha256_digest'] = self.sha2_digest
+++++    
+++++        # Add comment if provided
+++++        if self.comment:
+++++            meta_dict['comment'] = self.comment
+++++    
+++++        return meta_dict
++++ 
++++     def sign(self, sign_with, identity):
++++         print("Signing {0}".format(self.basefilename))
+++diff --git a/twine/package.py b/twine/package.py
+++index e80116a..fd4a609 100644
+++--- a/twine/package.py
++++++ b/twine/package.py
+++@@ -65,28 +65,26 @@ class PackageFile(object):
+++ 
+++     @classmethod
+++     def from_filename(cls, filename, comment):
+++-        # Extract the metadata from the package
+++-        for ext, dtype in DIST_EXTENSIONS.items():
++++        """TODO: Implement this function"""
++++        # Determine file extension and corresponding distribution type
++++        for ext in sorted(DIST_EXTENSIONS.keys(), key=len, reverse=True):
+++             if filename.endswith(ext):
+++-                meta = DIST_TYPES[dtype](filename)
++++                filetype = DIST_EXTENSIONS[ext]
+++                 break
+++         else:
+++-            raise ValueError(
+++-                "Unknown distribution format: '%s'" %
+++-                os.path.basename(filename)
+++-            )
+++-
+++-        if dtype == "bdist_egg":
+++-            pkgd = pkg_resources.Distribution.from_filename(filename)
+++-            py_version = pkgd.py_version
+++-        elif dtype == "bdist_wheel":
+++-            py_version = meta.py_version
+++-        elif dtype == "bdist_wininst":
+++-            py_version = meta.py_version
+++-        else:
+++-            py_version = None
+++-
+++-        return cls(filename, comment, meta, py_version, dtype)
++++            raise ValueError("Unknown file type for file: {}".format(filename))
++++    
++++        # Get the appropriate metadata parser class
++++        metadata_class = DIST_TYPES[filetype]
++++    
++++        # Parse the metadata from the file
++++        metadata = metadata_class(filename)
++++    
++++        # Determine Python version - get from metadata if available, otherwise "source"
++++        python_version = getattr(metadata, 'python_version', None) or "source"
++++    
++++        # Create and return the PackageFile instance
++++        return cls(filename, comment, metadata, python_version, filetype)
+++ 
+++     def metadata_dictionary(self):
+++         meta = self.metadata
++diff --git a/twine/package.py b/twine/package.py
++index e80116a..07adb12 100644
++--- a/twine/package.py
+++++ b/twine/package.py
++@@ -40,114 +40,96 @@ DIST_EXTENSIONS = {
++ 
++ 
++ class PackageFile(object):
+++
++     def __init__(self, filename, comment, metadata, python_version, filetype):
+++        """Initialize a PackageFile with the given properties."""
++         self.filename = filename
++-        self.basefilename = os.path.basename(filename)
++         self.comment = comment
++         self.metadata = metadata
++         self.python_version = python_version
++         self.filetype = filetype
++-        self.safe_name = pkg_resources.safe_name(metadata.name)
++-        self.signed_filename = self.filename + '.asc'
++         self.gpg_signature = None
++ 
++-        md5_hash = hashlib.md5()
++-        sha2_hash = hashlib.sha256()
++-        with open(filename, "rb") as fp:
++-            content = fp.read(4096)
++-            while content:
++-                md5_hash.update(content)
++-                sha2_hash.update(content)
++-                content = fp.read(4096)
++-
++-        self.md5_digest = md5_hash.hexdigest()
++-        self.sha2_digest = sha2_hash.hexdigest()
++-
++     @classmethod
++     def from_filename(cls, filename, comment):
++-        # Extract the metadata from the package
++-        for ext, dtype in DIST_EXTENSIONS.items():
+++        """Create a PackageFile from a filename by detecting type and extracting metadata."""
+++        # Determine file type based on extension
+++        filetype = None
+++        for ext, ftype in DIST_EXTENSIONS.items():
++             if filename.endswith(ext):
++-                meta = DIST_TYPES[dtype](filename)
+++                filetype = ftype
++                 break
++-        else:
++-            raise ValueError(
++-                "Unknown distribution format: '%s'" %
++-                os.path.basename(filename)
++-            )
++-
++-        if dtype == "bdist_egg":
++-            pkgd = pkg_resources.Distribution.from_filename(filename)
++-            py_version = pkgd.py_version
++-        elif dtype == "bdist_wheel":
++-            py_version = meta.py_version
++-        elif dtype == "bdist_wininst":
++-            py_version = meta.py_version
++-        else:
++-            py_version = None
++-
++-        return cls(filename, comment, meta, py_version, dtype)
+++        
+++        if filetype is None:
+++            raise ValueError("Unknown file type for {}".format(filename))
+++        
+++        # Get the appropriate metadata class
+++        metadata_class = DIST_TYPES[filetype]
+++        
+++        # Extract metadata
+++        metadata = metadata_class(filename)
+++        
+++        # Determine python version
+++        python_version = None
+++        if hasattr(metadata, 'supported_platforms'):
+++            # For wheels and other binary distributions
+++            if hasattr(metadata, 'py_version'):
+++                python_version = metadata.py_version
+++        
+++        return cls(filename, comment, metadata, python_version, filetype)
++ 
++     def metadata_dictionary(self):
++-        meta = self.metadata
++-        data = {
++-            # identify release
++-            "name": self.safe_name,
++-            "version": meta.version,
++-
++-            # file content
++-            "filetype": self.filetype,
++-            "pyversion": self.python_version,
++-
++-            # additional meta-data
++-            "metadata_version": meta.metadata_version,
++-            "summary": meta.summary,
++-            "home_page": meta.home_page,
++-            "author": meta.author,
++-            "author_email": meta.author_email,
++-            "maintainer": meta.maintainer,
++-            "maintainer_email": meta.maintainer_email,
++-            "license": meta.license,
++-            "description": meta.description,
++-            "keywords": meta.keywords,
++-            "platform": meta.platforms,
++-            "classifiers": meta.classifiers,
++-            "download_url": meta.download_url,
++-            "supported_platform": meta.supported_platforms,
++-            "comment": self.comment,
++-            "md5_digest": self.md5_digest,
++-
++-            # When https://github.com/pypa/warehouse/issues/681 is closed and
++-            # warehouse is deployed, uncomment the line below to start sending
++-            # a more up-to-date digest.
++-            # "sha256_digest": self.sha256_digest,
++-
++-            # PEP 314
++-            "provides": meta.provides,
++-            "requires": meta.requires,
++-            "obsoletes": meta.obsoletes,
++-
++-            # Metadata 1.2
++-            "project_urls": meta.project_urls,
++-            "provides_dist": meta.provides_dist,
++-            "obsoletes_dist": meta.obsoletes_dist,
++-            "requires_dist": meta.requires_dist,
++-            "requires_external": meta.requires_external,
++-            "requires_python": meta.requires_python,
++-        }
++-
++-        if self.gpg_signature is not None:
++-            data['gpg_signature'] = self.gpg_signature
++-
++-        return data
+++        """Return the package metadata as a dictionary."""
+++        meta_dict = {}
+++        
+++        # Basic metadata that should be available for all package types
+++        if hasattr(self.metadata, 'name') and self.metadata.name:
+++            meta_dict['name'] = self.metadata.name
+++        if hasattr(self.metadata, 'version') and self.metadata.version:
+++            meta_dict['version'] = self.metadata.version
+++        if hasattr(self.metadata, 'summary') and self.metadata.summary:
+++            meta_dict['summary'] = self.metadata.summary
+++        if hasattr(self.metadata, 'description') and self.metadata.description:
+++            meta_dict['description'] = self.metadata.description
+++        if hasattr(self.metadata, 'keywords') and self.metadata.keywords:
+++            meta_dict['keywords'] = self.metadata.keywords
+++        if hasattr(self.metadata, 'home_page') and self.metadata.home_page:
+++            meta_dict['home_page'] = self.metadata.home_page
+++        if hasattr(self.metadata, 'author') and self.metadata.author:
+++            meta_dict['author'] = self.metadata.author
+++        if hasattr(self.metadata, 'author_email') and self.metadata.author_email:
+++            meta_dict['author_email'] = self.metadata.author_email
+++        if hasattr(self.metadata, 'license') and self.metadata.license:
+++            meta_dict['license'] = self.metadata.license
+++        
+++        # Add filename and comment
+++        meta_dict['filename'] = os.path.basename(self.filename)
+++        if self.comment:
+++            meta_dict['comment'] = self.comment
+++            
+++        # Add python version if available
+++        if self.python_version:
+++            meta_dict['python_version'] = self.python_version
+++            
+++        return meta_dict
++ 
++     def sign(self, sign_with, identity):
++-        print("Signing {0}".format(self.basefilename))
++-        gpg_args = (sign_with, "--detach-sign")
++-        if identity:
++-            gpg_args += ("--local-user", identity)
++-        gpg_args += ("-a", self.filename)
++-        subprocess.check_call(gpg_args)
++-
++-        with open(self.signed_filename, "rb") as gpg:
++-            self.pg_signature = (self.signed_filename, gpg.read())
+++        """Sign the package file with GPG."""
+++        if sign_with == 'gpg':
+++            # Create GPG signature
+++            sig_filename = self.filename + '.asc'
+++            
+++            # Build GPG command
+++            gpg_args = ['gpg', '--detach-sign', '--armor']
+++            if identity:
+++                gpg_args.extend(['--local-user', identity])
+++            gpg_args.append(self.filename)
+++            
+++            # Execute GPG command
+++            subprocess.check_call(gpg_args)
+++            
+++            # Read the signature file
+++            with open(sig_filename, 'rb') as sig_file:
+++                self.gpg_signature = (os.path.basename(sig_filename), sig_file.read())
+++        else:
+++            raise ValueError("Unsupported signing method: {}".format(sign_with))
+diff --git a/twine/commands/register.py b/twine/commands/register.py
+index 67fec6c..55c1d71 100644
+--- a/twine/commands/register.py
++++ b/twine/commands/register.py
+@@ -54,40 +54,27 @@ def register(package, repository, username, password, comment, config_file):
+ 
+ 
+ def main(args):
+-    parser = argparse.ArgumentParser(prog="twine register")
+-    parser.add_argument(
+-        "-r", "--repository",
+-        default="pypi",
+-        help="The repository to register the package to (default: "
+-             "%(default)s)",
+-    )
+-    parser.add_argument(
+-        "-u", "--username",
+-        help="The username to authenticate to the repository as",
+-    )
+-    parser.add_argument(
+-        "-p", "--password",
+-        help="The password to authenticate to the repository with",
+-    )
+-    parser.add_argument(
+-        "-c", "--comment",
+-        help="The comment to include with the distribution file",
+-    )
+-    parser.add_argument(
+-        "--config-file",
+-        default="~/.pypirc",
+-        help="The .pypirc config file to use",
+-    )
+-    parser.add_argument(
+-        "package",
+-        metavar="package",
+-        help="File from which we read the package metadata",
+-    )
+-
+-    args = parser.parse_args(args)
+-
+-    # Call the register function with the args from the command line
++    """TODO: Implement this function"""
++    parser = argparse.ArgumentParser(description='Register a package with a repository')
++    parser.add_argument('package', help='Path to the package to register')
++    parser.add_argument('-r', '--repository', default='pypi', 
++                       help='Repository to register the package with')
++    parser.add_argument('-u', '--username', help='Username for authentication')
++    parser.add_argument('-p', '--password', help='Password for authentication')
++    parser.add_argument('-c', '--comment', help='Comment to include with registration')
++    parser.add_argument('--config-file', help='Configuration file to use')
++    
++    parsed_args = parser.parse_args(args)
++    
+     try:
+-        register(**vars(args))
+-    except Exception as exc:
+-        sys.exit("{exc.__class__.__name__}: {exc}".format(exc=exc))
++        register(
++            package=parsed_args.package,
++            repository=parsed_args.repository,
++            username=parsed_args.username,
++            password=parsed_args.password,
++            comment=parsed_args.comment,
++            config_file=parsed_args.config_file
++        )
++    except Exception as e:
++        print("Error: {0}".format(e), file=sys.stderr)
++        sys.exit(1)
