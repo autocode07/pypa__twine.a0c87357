@@ -62,72 +62,29 @@ def skip_upload(response, skip_existing, package):
 
 
 def upload(dists, repository, sign, identity, username, password, comment,
-           sign_with, config_file, skip_existing):
-    # Check that a nonsensical option wasn't given
-    if not sign and identity:
-        raise ValueError("sign must be given along with identity")
-
-    # Determine if the user has passed in pre-signed distributions
-    signatures = dict(
-        (os.path.basename(d), d) for d in dists if d.endswith(".asc")
-    )
-    dists = [i for i in dists if not i.endswith(".asc")]
-
-    config = utils.get_repository_from_config(config_file, repository)
-
-    config["repository"] = utils.normalize_repository_url(
-        config["repository"]
-    )
-
-    print("Uploading distributions to {0}".format(config["repository"]))
-
-    username = utils.get_username(username, config)
-    password = utils.get_password(password, config)
-
-    repository = Repository(config["repository"], username, password)
-
-    uploads = find_dists(dists)
-
-    for filename in uploads:
-        package = PackageFile.from_filename(filename, comment)
-        # Sign the dist if requested
-        # if sign:
-        #     sign_file(sign_with, filename, identity)
-
-        # signed_name = os.path.basename(filename) + ".asc"
-        signed_name = package.signed_filename
-        if signed_name in signatures:
-            with open(signatures[signed_name], "rb") as gpg:
-                package.gpg_signature = (signed_name, gpg.read())
-                # data["gpg_signature"] = (signed_name, gpg.read())
-        elif sign:
+    sign_with, config_file, skip_existing):
+    """TODO: Implement this function"""
+    # Find all distribution files
+    dists = find_dists(dists)
+    
+    # Create PackageFile objects for each distribution
+    packages = [PackageFile.from_filename(filename, comment) for filename in dists]
+    
+    # Create repository instance
+    repository = Repository(repository, username, password, config_file)
+    
+    # Sign packages if requested
+    if sign:
+        for package in packages:
             package.sign(sign_with, identity)
-            # with open(filename + ".asc", "rb") as gpg:
-            #     data["gpg_signature"] = (signed_name, gpg.read())
-
+    
+    # Upload each package
+    for package in packages:
         resp = repository.upload(package)
-
-        # Bug 92. If we get a redirect we should abort because something seems
-        # funky. The behaviour is not well defined and redirects being issued
-        # by PyPI should never happen in reality. This should catch malicious
-        # redirects as well.
-        if resp.is_redirect:
-            raise exc.RedirectDetected(
-                ('"{0}" attempted to redirect to "{1}" during upload.'
-                 ' Aborting...').format(config["repository"],
-                                        resp.headers["location"]))
-
-        # Otherwise, raise an HTTPError based on the status code.
+        
+        # Check if we should skip this upload
         if skip_upload(resp, skip_existing, package):
-            print("  Skipping {0} because it appears to already exist".format(
-                package.basefilename))
             continue
-
-        resp.raise_for_status()
-
-    # Bug 28. Try to silence a ResourceWarning by clearing the connection
-    # pool.
-    repository.close()
 
 
 def main(args):
