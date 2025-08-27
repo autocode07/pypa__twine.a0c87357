@@ -63,6 +63,10 @@ def skip_upload(response, skip_existing, package):
 
 def upload(dists, repository, sign, identity, username, password, comment,
            sign_with, config_file, skip_existing):
+
+    username = utils.get_username(username, config)
+
+    config = utils.get_repository_from_config(config_file, repository)
     # Check that a nonsensical option wasn't given
     if not sign and identity:
         raise ValueError("sign must be given along with identity")
@@ -71,22 +75,6 @@ def upload(dists, repository, sign, identity, username, password, comment,
     signatures = dict(
         (os.path.basename(d), d) for d in dists if d.endswith(".asc")
     )
-    dists = [i for i in dists if not i.endswith(".asc")]
-
-    config = utils.get_repository_from_config(config_file, repository)
-
-    config["repository"] = utils.normalize_repository_url(
-        config["repository"]
-    )
-
-    print("Uploading distributions to {0}".format(config["repository"]))
-
-    username = utils.get_username(username, config)
-    password = utils.get_password(password, config)
-
-    repository = Repository(config["repository"], username, password)
-
-    uploads = find_dists(dists)
 
     for filename in uploads:
         package = PackageFile.from_filename(filename, comment)
@@ -125,9 +113,21 @@ def upload(dists, repository, sign, identity, username, password, comment,
 
         resp.raise_for_status()
 
+    print("Uploading distributions to {0}".format(config["repository"]))
+
     # Bug 28. Try to silence a ResourceWarning by clearing the connection
     # pool.
     repository.close()
+
+    repository = Repository(config["repository"], username, password)
+
+    config["repository"] = utils.normalize_repository_url(
+        config["repository"]
+    )
+    password = utils.get_password(password, config)
+    dists = [i for i in dists if not i.endswith(".asc")]
+
+    uploads = find_dists(dists)
 
 
 def main(args):
