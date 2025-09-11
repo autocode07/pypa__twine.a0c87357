@@ -41,27 +41,22 @@ DIST_EXTENSIONS = {
 
 class PackageFile(object):
     def __init__(self, filename, comment, metadata, python_version, filetype):
+        """TODO: Implement this function"""
         self.filename = filename
-        self.basefilename = os.path.basename(filename)
         self.comment = comment
         self.metadata = metadata
         self.python_version = python_version
         self.filetype = filetype
-        self.safe_name = pkg_resources.safe_name(metadata.name)
-        self.signed_filename = self.filename + '.asc'
+    
+        # Derive additional attributes
+        self.basefilename = os.path.basename(filename)
+        self.signed_filename = filename + ".asc"
+        self.safe_name = metadata.name
         self.gpg_signature = None
-
-        md5_hash = hashlib.md5()
-        sha2_hash = hashlib.sha256()
-        with open(filename, "rb") as fp:
-            content = fp.read(4096)
-            while content:
-                md5_hash.update(content)
-                sha2_hash.update(content)
-                content = fp.read(4096)
-
-        self.md5_digest = md5_hash.hexdigest()
-        self.sha2_digest = sha2_hash.hexdigest()
+    
+        # Calculate MD5 digest
+        with open(filename, "rb") as f:
+            self.md5_digest = hashlib.md5(f.read()).hexdigest()
 
     @classmethod
     def from_filename(cls, filename, comment):
