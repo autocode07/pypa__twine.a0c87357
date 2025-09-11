@@ -89,7 +89,6 @@ class PackageFile(object):
         return cls(filename, comment, meta, py_version, dtype)
 
     def metadata_dictionary(self):
-        meta = self.metadata
         data = {
             # identify release
             "name": self.safe_name,
