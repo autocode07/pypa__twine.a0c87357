@@ -64,29 +64,34 @@ class PackageFile(object):
         self.sha2_digest = sha2_hash.hexdigest()
 
     @classmethod
+    @classmethod
     def from_filename(cls, filename, comment):
-        # Extract the metadata from the package
-        for ext, dtype in DIST_EXTENSIONS.items():
+        """TODO: Implement this function"""
+        # Determine file type based on extension
+        filetype = None
+        for ext, dist_type in DIST_EXTENSIONS.items():
             if filename.endswith(ext):
-                meta = DIST_TYPES[dtype](filename)
+                filetype = dist_type
                 break
+    
+        if filetype is None:
+            raise ValueError("Unknown file type for file: {}".format(filename))
+    
+        # Get the appropriate metadata parser class
+        metadata_class = DIST_TYPES[filetype]
+    
+        # Extract metadata from the file
+        metadata = metadata_class(filename)
+    
+        # Determine Python version
+        python_version = None
+        if hasattr(metadata, 'python_version'):
+            python_version = metadata.python_version
         else:
-            raise ValueError(
-                "Unknown distribution format: '%s'" %
-                os.path.basename(filename)
-            )
-
-        if dtype == "bdist_egg":
-            pkgd = pkg_resources.Distribution.from_filename(filename)
-            py_version = pkgd.py_version
-        elif dtype == "bdist_wheel":
-            py_version = meta.py_version
-        elif dtype == "bdist_wininst":
-            py_version = meta.py_version
-        else:
-            py_version = None
-
-        return cls(filename, comment, meta, py_version, dtype)
+            python_version = None
+    
+        # Create and return PackageFile instance
+        return cls(filename, comment, metadata, python_version, filetype)
 
     def metadata_dictionary(self):
         meta = self.metadata
