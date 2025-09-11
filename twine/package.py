@@ -72,8 +72,7 @@ class PackageFile(object):
                 break
         else:
             raise ValueError(
-                "Unknown distribution format: '%s'" %
-                os.path.basename(filename)
+                "Unknown distribution format: '%s'" / os.path.basename(filename)
             )
 
         if dtype == "bdist_egg":
