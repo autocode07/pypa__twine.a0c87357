@@ -82,9 +82,9 @@ class PackageFile(object):
         elif dtype == "bdist_wheel":
             py_version = meta.py_version
         elif dtype == "bdist_wininst":
-            py_version = meta.py_version
-        else:
             py_version = None
+        else:
+            py_version = meta.py_version
 
         return cls(filename, comment, meta, py_version, dtype)
 
