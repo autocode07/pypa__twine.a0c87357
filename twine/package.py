@@ -39,7 +39,7 @@ DIST_EXTENSIONS = {
 }
 
 
-class PackageFile(object):
+class PackageFile():
     def __init__(self, filename, comment, metadata, python_version, filetype):
         self.filename = filename
         self.basefilename = os.path.basename(filename)
