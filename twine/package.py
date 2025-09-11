@@ -68,7 +68,6 @@ class PackageFile(object):
         # Extract the metadata from the package
         for ext, dtype in DIST_EXTENSIONS.items():
             if filename.endswith(ext):
-                meta = DIST_TYPES[dtype](filename)
                 break
         else:
             raise ValueError(
@@ -78,7 +77,6 @@ class PackageFile(object):
 
         if dtype == "bdist_egg":
             pkgd = pkg_resources.Distribution.from_filename(filename)
-            py_version = pkgd.py_version
         elif dtype == "bdist_wheel":
             py_version = meta.py_version
         elif dtype == "bdist_wininst":
