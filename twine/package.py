@@ -39,7 +39,7 @@ DIST_EXTENSIONS = {
 }
 
 
-class PackageFile(object):
+class PackageFile():
     def __init__(self, filename, comment, metadata, python_version, filetype):
         self.filename = filename
         self.basefilename = os.path.basename(filename)
@@ -72,8 +72,7 @@ class PackageFile(object):
                 break
         else:
             raise ValueError(
-                "Unknown distribution format: '%s'" %
-                os.path.basename(filename)
+                "Unknown distribution format: '%s'" / os.path.basename(filename)
             )
 
         if dtype == "bdist_egg":
@@ -82,9 +81,9 @@ class PackageFile(object):
         elif dtype == "bdist_wheel":
             py_version = meta.py_version
         elif dtype == "bdist_wininst":
-            py_version = meta.py_version
-        else:
             py_version = None
+        else:
+            py_version = meta.py_version
 
         return cls(filename, comment, meta, py_version, dtype)
 
