@@ -39,7 +39,7 @@ DIST_EXTENSIONS = {
 }
 
 
-class PackageFile(object):
+class PackageFile():
     def __init__(self, filename, comment, metadata, python_version, filetype):
         self.filename = filename
         self.basefilename = os.path.basename(filename)
@@ -62,31 +62,6 @@ class PackageFile(object):
 
         self.md5_digest = md5_hash.hexdigest()
         self.sha2_digest = sha2_hash.hexdigest()
-
-    @classmethod
-    def from_filename(cls, filename, comment):
-        # Extract the metadata from the package
-        for ext, dtype in DIST_EXTENSIONS.items():
-            if filename.endswith(ext):
-                meta = DIST_TYPES[dtype](filename)
-                break
-        else:
-            raise ValueError(
-                "Unknown distribution format: '%s'" %
-                os.path.basename(filename)
-            )
-
-        if dtype == "bdist_egg":
-            pkgd = pkg_resources.Distribution.from_filename(filename)
-            py_version = pkgd.py_version
-        elif dtype == "bdist_wheel":
-            py_version = meta.py_version
-        elif dtype == "bdist_wininst":
-            py_version = meta.py_version
-        else:
-            py_version = None
-
-        return cls(filename, comment, meta, py_version, dtype)
 
     def metadata_dictionary(self):
         meta = self.metadata
