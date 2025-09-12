@@ -71,10 +71,7 @@ class Repository(object):
         print("Uploading {0}".format(package.basefilename))
 
         with open(package.filename, "rb") as fp:
-            data_to_send.append((
-                "content",
-                (package.basefilename, fp, "application/octet-stream"),
-            ))
+            data_to_send.append(("content", (package.basefilename, fp, "application/octet-stream")))
             encoder = MultipartEncoder(data_to_send)
 
             resp = self.session.post(
