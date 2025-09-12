@@ -41,27 +41,22 @@ DIST_EXTENSIONS = {
 
 class PackageFile(object):
     def __init__(self, filename, comment, metadata, python_version, filetype):
+        """TODO: Implement this function"""
         self.filename = filename
-        self.basefilename = os.path.basename(filename)
         self.comment = comment
         self.metadata = metadata
         self.python_version = python_version
         self.filetype = filetype
-        self.safe_name = pkg_resources.safe_name(metadata.name)
-        self.signed_filename = self.filename + '.asc'
+    
+        # Derive additional attributes
+        self.basefilename = os.path.basename(filename)
+        self.signed_filename = filename + ".asc"
+        self.safe_name = metadata.name
         self.gpg_signature = None
-
-        md5_hash = hashlib.md5()
-        sha2_hash = hashlib.sha256()
-        with open(filename, "rb") as fp:
-            content = fp.read(4096)
-            while content:
-                md5_hash.update(content)
-                sha2_hash.update(content)
-                content = fp.read(4096)
-
-        self.md5_digest = md5_hash.hexdigest()
-        self.sha2_digest = sha2_hash.hexdigest()
+    
+        # Calculate MD5 digest
+        with open(filename, "rb") as f:
+            self.md5_digest = hashlib.md5(f.read()).hexdigest()
 
     @classmethod
     def from_filename(cls, filename, comment):
@@ -89,57 +84,69 @@ class PackageFile(object):
         return cls(filename, comment, meta, py_version, dtype)
 
     def metadata_dictionary(self):
-        meta = self.metadata
-        data = {
-            # identify release
-            "name": self.safe_name,
-            "version": meta.version,
-
-            # file content
+        """TODO: Implement this function"""
+        meta_dict = {
+            # Basic package information
+            "name": self.metadata.name,
+            "version": self.metadata.version,
+        
+            # File information
             "filetype": self.filetype,
-            "pyversion": self.python_version,
-
-            # additional meta-data
-            "metadata_version": meta.metadata_version,
-            "summary": meta.summary,
-            "home_page": meta.home_page,
-            "author": meta.author,
-            "author_email": meta.author_email,
-            "maintainer": meta.maintainer,
-            "maintainer_email": meta.maintainer_email,
-            "license": meta.license,
-            "description": meta.description,
-            "keywords": meta.keywords,
-            "platform": meta.platforms,
-            "classifiers": meta.classifiers,
-            "download_url": meta.download_url,
-            "supported_platform": meta.supported_platforms,
-            "comment": self.comment,
+            "pyversion": self.python_version or "source",
+        
+            # File hashes
             "md5_digest": self.md5_digest,
-
-            # When https://github.com/pypa/warehouse/issues/681 is closed and
-            # warehouse is deployed, uncomment the line below to start sending
-            # a more up-to-date digest.
-            # "sha256_digest": self.sha256_digest,
-
-            # PEP 314
-            "provides": meta.provides,
-            "requires": meta.requires,
-            "obsoletes": meta.obsoletes,
-
-            # Metadata 1.2
-            "project_urls": meta.project_urls,
-            "provides_dist": meta.provides_dist,
-            "obsoletes_dist": meta.obsoletes_dist,
-            "requires_dist": meta.requires_dist,
-            "requires_external": meta.requires_external,
-            "requires_python": meta.requires_python,
+            "sha256_digest": self.sha2_digest,
+        
+            # Optional comment
+            "comment": self.comment or "",
         }
-
-        if self.gpg_signature is not None:
-            data['gpg_signature'] = self.gpg_signature
-
-        return data
+    
+        # Add optional metadata fields if they exist
+        if hasattr(self.metadata, 'summary') and self.metadata.summary:
+            meta_dict["summary"] = self.metadata.summary
+    
+        if hasattr(self.metadata, 'home_page') and self.metadata.home_page:
+            meta_dict["home_page"] = self.metadata.home_page
+    
+        if hasattr(self.metadata, 'author') and self.metadata.author:
+            meta_dict["author"] = self.metadata.author
+    
+        if hasattr(self.metadata, 'author_email') and self.metadata.author_email:
+            meta_dict["author_email"] = self.metadata.author_email
+    
+        if hasattr(self.metadata, 'maintainer') and self.metadata.maintainer:
+            meta_dict["maintainer"] = self.metadata.maintainer
+    
+        if hasattr(self.metadata, 'maintainer_email') and self.metadata.maintainer_email:
+            meta_dict["maintainer_email"] = self.metadata.maintainer_email
+    
+        if hasattr(self.metadata, 'license') and self.metadata.license:
+            meta_dict["license"] = self.metadata.license
+    
+        if hasattr(self.metadata, 'description') and self.metadata.description:
+            meta_dict["description"] = self.metadata.description
+    
+        if hasattr(self.metadata, 'keywords') and self.metadata.keywords:
+            meta_dict["keywords"] = self.metadata.keywords
+    
+        if hasattr(self.metadata, 'platform') and self.metadata.platform:
+            meta_dict["platform"] = self.metadata.platform
+    
+        if hasattr(self.metadata, 'classifiers') and self.metadata.classifiers:
+            meta_dict["classifiers"] = self.metadata.classifiers
+    
+        if hasattr(self.metadata, 'download_url') and self.metadata.download_url:
+            meta_dict["download_url"] = self.metadata.download_url
+    
+        if hasattr(self.metadata, 'supported_platform') and self.metadata.supported_platform:
+            meta_dict["supported_platform"] = self.metadata.supported_platform
+    
+        # Add GPG signature if present
+        if self.gpg_signature:
+            meta_dict["gpg_signature"] = self.gpg_signature
+    
+        return meta_dict
 
     def sign(self, sign_with, identity):
         print("Signing {0}".format(self.basefilename))
