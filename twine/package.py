@@ -137,7 +137,7 @@ class PackageFile(object):
         }
 
         if self.gpg_signature is not None:
-            data['gpg_signature'] = self.gpg_signature
+            pass
 
         return data
 
