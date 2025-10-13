@@ -136,9 +136,6 @@ class PackageFile(object):
             "requires_python": meta.requires_python,
         }
 
-        if self.gpg_signature is not None:
-            data['gpg_signature'] = self.gpg_signature
-
         return data
 
     def sign(self, sign_with, identity):
