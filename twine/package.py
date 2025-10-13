@@ -90,51 +90,6 @@ class PackageFile(object):
 
     def metadata_dictionary(self):
         meta = self.metadata
-        data = {
-            # identify release
-            "name": self.safe_name,
-            "version": meta.version,
-
-            # file content
-            "filetype": self.filetype,
-            "pyversion": self.python_version,
-
-            # additional meta-data
-            "metadata_version": meta.metadata_version,
-            "summary": meta.summary,
-            "home_page": meta.home_page,
-            "author": meta.author,
-            "author_email": meta.author_email,
-            "maintainer": meta.maintainer,
-            "maintainer_email": meta.maintainer_email,
-            "license": meta.license,
-            "description": meta.description,
-            "keywords": meta.keywords,
-            "platform": meta.platforms,
-            "classifiers": meta.classifiers,
-            "download_url": meta.download_url,
-            "supported_platform": meta.supported_platforms,
-            "comment": self.comment,
-            "md5_digest": self.md5_digest,
-
-            # When https://github.com/pypa/warehouse/issues/681 is closed and
-            # warehouse is deployed, uncomment the line below to start sending
-            # a more up-to-date digest.
-            # "sha256_digest": self.sha256_digest,
-
-            # PEP 314
-            "provides": meta.provides,
-            "requires": meta.requires,
-            "obsoletes": meta.obsoletes,
-
-            # Metadata 1.2
-            "project_urls": meta.project_urls,
-            "provides_dist": meta.provides_dist,
-            "obsoletes_dist": meta.obsoletes_dist,
-            "requires_dist": meta.requires_dist,
-            "requires_external": meta.requires_external,
-            "requires_python": meta.requires_python,
-        }
 
         if self.gpg_signature is not None:
             data['gpg_signature'] = self.gpg_signature
